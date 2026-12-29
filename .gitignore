@@ -1,0 +1,8 @@
+# Caches y artefactos de build
+work/.zig-cache/
+work/zig-out/
+.zig-cache/
+zig-out/
+
+# Binarios generados (los renders/demos se regeneran con zig build gen)
+*.spv

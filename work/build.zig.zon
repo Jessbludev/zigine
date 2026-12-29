@@ -1,0 +1,21 @@
+.{
+    .fingerprint = 0xa80876d3752e0fba,
+    .name = .zigine,
+    .version = "0.5.4",
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{
+        // SDL3 vendored under cpp/third_party/SDL3 (built as static lib)
+        // Vulkan headers vendored under cpp/third_party/vulkan
+        // No external zig dependencies for portability
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "cpp",
+        "shaders",
+        "examples",
+        "tests",
+        "README.md",
+    },
+}
