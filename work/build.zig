@@ -177,6 +177,8 @@ pub fn build(b: *std.Build) void {
     const run_tests = b.addRunArtifact(tests);
     const test_step = b.step("test", "Run unit tests");
     test_step.dependOn(&run_tests.step);
+    const hmf_mod = b.createModule(.{ .root_source_file = b.path("src/asset/hmf/hmf.zig"), .target = target, .optimize = .Debug });
+    test_step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = hmf_mod })).step);
 
     // --- Tests de src/gen/ (MCP-Material) ---
     // Artefacto aparte y raiz en src/gen_test_root.zig: ver el comentario de ese fichero.
