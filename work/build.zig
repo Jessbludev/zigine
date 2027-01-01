@@ -178,6 +178,15 @@ pub fn build(b: *std.Build) void {
     const test_step = b.step("test", "Run unit tests");
     test_step.dependOn(&run_tests.step);
 
+    // --- HMF: lector y transcodificador KTX2 ---
+    const hmf_mod = b.createModule(.{ .root_source_file = b.path("src/asset/hmf/hmf.zig"), .target = target, .optimize = .Debug });
+    const ktx2_mod = b.createModule(.{ .root_source_file = b.path("src/asset/hmf/ktx2.zig"), .target = target, .optimize = .Debug, .link_libc = true, .link_libcpp = true });
+    ktx2_mod.addIncludePath(b.path("src/asset/hmf/vendor/basisu/transcoder"));
+    for ([_][]const u8{ "ktx2_shim.cpp", "vendor/basisu/transcoder/basisu_transcoder.cpp", "vendor/basisu/zstd/zstddeclib.c" }) |src| {
+        ktx2_mod.addCSourceFile(.{ .file = b.path(b.fmt("src/asset/hmf/{s}", .{src})), .flags = &.{ "-fno-strict-aliasing", "-fno-sanitize=undefined", "-DNDEBUG", "-w" } });
+    }
+    for ([_]*std.Build.Module{ hmf_mod, ktx2_mod }) |m| test_step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = m })).step);
+
     // --- Tests de src/gen/ (MCP-Material) ---
     // Artefacto aparte y raiz en src/gen_test_root.zig: ver el comentario de ese fichero.
     // Sin esto, los 7 tests de src/gen/texture/generator_test.zig no se ejecutan nunca.
@@ -240,7 +249,7 @@ pub fn build(b: *std.Build) void {
         .name = "bigo-bench",
         .root_module = bench_mod,
     });
-    b.installArtifact(bench_exe);
+    // Fuera del install por defecto: falta src/bench/bigo_bench.zig.
 
     const run_bench_cmd = b.addRunArtifact(bench_exe);
     run_bench_cmd.step.dependOn(b.getInstallStep());

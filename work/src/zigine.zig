@@ -239,3 +239,4 @@ test {
     _ = @import("editor/ui.zig");
     _ = @import("gen/mod.zig");
 }
+pub const hmf = @import("asset/hmf/hmf.zig");

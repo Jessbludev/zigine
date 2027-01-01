@@ -11,21 +11,27 @@ metaprogramación comptime de Zig.
 | Ruta | Qué es |
 |---|---|
 | `work/` | **Árbol de compilación** (build.zig, src/, cpp/, shaders/, tests/, tools/) |
+| `work/src/asset/hmf/` | Lector **HMF1** (humanoides) con color por vértice (COLR v1) + transcodificador **KTX2** |
 | `docs/eng/` | Ledger de ingeniería: `MAP.md`, `LOG/`, `DECISIONS/` (ADR), `DEBT.md`, `BIGO.md` |
 | `.agent/` | Skills del agente: `aaa-3d-engineer` + `tamila-bigo` (notación Big-O) |
 | `agentes/` | Bitácora del agente (puente al ledger canónico) |
 | `assets/` | glTF normalizados + scripts de verificación + imágenes de referencia |
-| `tools/` | Aurellia-viewer (visualizador C++ de GLB, fuera del core) |
+| `tools/` | Aurellia-viewer (visualizador C++ de GLB) + `fetch_vendored.sh` |
 | `viewer/` | glb_preview.c + renders de verificación |
 
 ## Build & test
 
 ```bash
-# Toolchain: Zig 0.17.1 (sha256 3581863e… verificada contra ziglang.org)
+# Primera vez tras clonar: restaura el vendor basisu/zstd (KTX2) y las fixtures
+# binarias HMF/KTX2. El repo lleva solo fuente (ver VERSION.md).
+tools/fetch_vendored.sh
+
+# Toolchain: Zig 0.17.1 (sha256 verificada contra ziglang.org)
 cd work
-zig build test --summary all   # 49/49 tests (27 engine + 22 gen)
+zig build test --summary all   # 55/55 tests (27 engine + 22 gen + 5 HMF + 1 KTX2)
 zig build                      # zigine_editor + rotating_cube + zigine-gen
 zig build bench                # Big-O bench: ReleaseFast, p50/p99 (docs/eng/BIGO.md)
+                               # (fuente work/src/bench/bigo_bench.zig pendiente de recuperar)
 zig build gen -- texture --size 64 --seed 7 --out out/
 zig build gen -- terrain --res 48 --seed 7 --out out/terrain.glb
 ```
@@ -38,9 +44,12 @@ zig build gen -- terrain --res 48 --seed 7 --out out/terrain.glb
 - **Decisiones**: un ADR por decisión en `docs/eng/DECISIONS/`.
 - **Deuda**: `docs/eng/DEBT.md` con dueño y señal de revisión.
 
-## Estado verificado (2026-10-19)
+## Estado verificado (2027-01-02)
 
-- Zig **0.17.1**: 49/49 tests, 18/18 build steps, 3 binarios + smoke OK.
+- Zig **0.17.1**: 55/55 tests, build limpio desde cero, 3 binarios + smoke OK.
+- Consolidación del árbol completo (subida original parcial) + fusión HMF:
+  lector HMF1 de la rama `feature/hmf-reader` (COLR v1) sobre la copia de
+  `TamilaEditor/engine/zigine` (KTX2 + vendor), verificado con build y tests.
 - Hot paths medidos (`zig build bench`): pool 4.48 ms @ 10k jobs,
   topologicalSort 0.036 ms @ P=128, scene 0.46 ms @ 10k nodos — todo dentro
   del presupuesto de 16.67 ms (60 fps).
