@@ -1,0 +1,1 @@
+RiggedFigure: (c) Cesium, CC BY 4.0, de KhronosGroup/glTF-Sample-Assets.
